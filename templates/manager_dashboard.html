@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard | Secure Document Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div>
+                <h1>Secure Document Management</h1>
+                <p>Administrator Portal</p>
+            </div>
+
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div>
+                <h2>Welcome, {{ username }}!</h2>
+                <p>Monitor user activity and review system audit logs.</p>
+            </div>
+
+            <div class="security-label">
+                <span class="security-dot"></span>
+                Administrator Access
+            </div>
+        </section>
+
+        <!-- Audit Logs -->
+        <section class="content-card audit-section">
+
+            <div class="section-heading">
+                <div>
+                    <h3>System Audit Logs</h3>
+                    <p>Review recorded user activity and document operations.</p>
+                </div>
+
+                <span class="section-icon">LOGS</span>
+            </div>
+
+            {% if logs %}
+                <div class="audit-table-container">
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Document ID</th>
+                                <th>Details</th>
+                                <th>Date and Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for log in logs %}
+                                <tr>
+                                    <td>{{ log["username"] or "Unknown user" }}</td>
+                                    <td>
+                                        <span class="action-label">
+                                            {{ log["action"] }}
+                                        </span>
+                                    </td>
+                                    <td>{{ log["document_id"] or "N/A" }}</td>
+                                    <td>{{ log["details"] or "N/A" }}</td>
+                                    <td>{{ log["created_at"] }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+                <div class="empty-state">
+                    <h3>No Audit Logs Yet</h3>
+                    <p>System activity will appear here as users interact with the application.</p>
+                </div>
+            {% endif %}
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <p>Secure Document Management System · Administrator Portal</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>

@@ -1,5 +1,5 @@
 #Python
-venv/
+.venv/
 __pycache__/
 *.pyc
 
@@ -16,3 +16,4 @@ documents/encrypted/*
 # Private keys and certificates
 pki/private/
 pki/ca/private/
+pki/public/

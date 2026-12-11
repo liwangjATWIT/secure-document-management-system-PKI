@@ -2,14 +2,192 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | Secure Document Management</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <main>
-        <h2>Welcome, {{ username }}!</h2>
-        <p>This is your dashboard where you can manage your PDF documents.</p>
-        <a href="{{ url_for('logout') }}">Logout</a>
+
+    <header class="app-header">
+        <div class="header-content">
+            <div>
+                <h1>Secure Document Management</h1>
+                <p>Protected PDF storage and management</p>
+            </div>
+            <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h2>Welcome, {{ username }}!</h2>
+                <p>Manage your documents, encryption, and digital signatures.</p>
+            </div>
+            <div class="security-label">
+                <span class="security-dot"></span>
+                Secure Document Portal
+            </div>
+        </section>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Upload Section -->
+        <section class="content-card">
+            <div class="section-heading">
+                <div>
+                    <h3>Upload a Document</h3>
+                    <p>Add a PDF file to your personal document library.</p>
+                </div>
+                <span class="section-icon">PDF</span>
+            </div>
+
+            <form action="{{ url_for('upload_document') }}"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  class="upload-form">
+
+                <label for="document">Choose a PDF file</label>
+
+                <input
+                    type="file"
+                    id="document"
+                    name="document"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <button type="submit">Upload Document</button>
+            </form>
+
+            <p class="helper-text">Accepted format: PDF · Maximum file size: 10MB</p>
+        </section>
+
+        <!-- Documents Section -->
+        <section class="documents-section">
+            <div class="section-heading">
+                <div>
+                    <h3>My Documents</h3>
+                    <p>View and manage your uploaded PDF files.</p>
+                </div>
+                <span class="document-count">
+                    {{ documents|length }} document(s)
+                </span>
+            </div>
+
+            {% if documents %}
+                <div class="document-grid">
+                    {% for document in documents %}
+                        <article class="document-card">
+
+                            <div class="document-top">
+                                <div class="pdf-icon">PDF</div>
+                                <div class="document-info">
+                                    <h4>{{ document["original_filename"] }}</h4>
+                                    <p>Uploaded: {{ document["uploaded_at"] }}</p>
+                                </div>
+                            </div>
+
+                            <div class="status-container">
+                                {% if document["is_encrypted"] == 1 %}
+                                    <span class="status-badge encrypted">Encrypted</span>
+                                {% else %}
+                                    <span class="status-badge unencrypted">Not Encrypted</span>
+                                {% endif %}
+
+                                {% if document["is_signed"] == 1 %}
+                                    <span class="status-badge signed">Signed</span>
+                                {% else %}
+                                    <span class="status-badge unsigned">Not Signed</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="document-actions">
+
+                                {% if document["is_signed"] == 1 %}
+                                    <form action="{{ url_for('verify_document', document_id=document['id']) }}"
+                                          method="POST">
+                                        <button type="submit" class="secondary-button">
+                                            Verify Signature
+                                        </button>
+                                    </form>
+                                {% elif document["is_encrypted"] == 0 %}
+                                    <form action="{{ url_for('sign_document', document_id=document['id']) }}"
+                                          method="POST">
+                                        <label for="sign-passphrase-{{ document['id'] }}">
+                                            Private Key Passphrase
+                                        </label>
+                                        <input
+                                            type="password"
+                                            id="sign-passphrase-{{ document['id'] }}"
+                                            name="passphrase"
+                                            placeholder="Enter your passphrase"
+                                            required
+                                        >
+                                        <button type="submit" class="secondary-button">
+                                            Digitally Sign PDF
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                {% if document["is_encrypted"] == 1 %}
+                                    <form action="{{ url_for('decrypt_document', document_id=document['id']) }}"
+                                          method="POST">
+                                        <label for="passphrase-{{ document['id'] }}">
+                                            Private Key Passphrase
+                                        </label>
+                                        <input
+                                            type="password"
+                                            id="passphrase-{{ document['id'] }}"
+                                            name="passphrase"
+                                            placeholder="Enter your passphrase"
+                                            required
+                                        >
+                                        <button type="submit">
+                                            Decrypt & Download
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form action="{{ url_for('encrypt_document', document_id=document['id']) }}"
+                                          method="POST">
+                                        <button type="submit">
+                                            Encrypt PDF
+                                        </button>
+                                    </form>
+
+                                    <a class="download-link"
+                                       href="{{ url_for('download_document', document_id=document['id']) }}">
+                                        Download PDF
+                                    </a>
+                                {% endif %}
+
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">PDF</div>
+                    <h3>No Documents Yet</h3>
+                    <p>Upload your first PDF document to get started.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>Secure Document Management System · PDF Protection Portal</p>
+        </footer>
+
     </main>
+
 </body>
 </html>
