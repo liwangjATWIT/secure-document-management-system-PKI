@@ -292,6 +292,9 @@ def download_document(document_id):
     if not os.path.exists(file_path):
         abort(404)
         
+    # Record successful download initiation in the audit log
+    log_activity(session["user_id"], "PDF Downloaded", document["id"], document["original_filename"])
+        
     return send_file(file_path, as_attachment=True, download_name=document["original_filename"], mimetype="application/pdf")  
 
 # Encrypt a PDF document
@@ -432,6 +435,9 @@ def decrypt_document(document_id):
         # Decrypt the PDF data using RSA and AES
         pdf_data = decrypt_pdf(encrypted_data, encrypted_aes_key, session["user_id"], passphrase)
         
+        # Record successful decryption and download initiation
+        log_activity(session["user_id"], "PDF Decrypted and Downloaded", document["id"], document["original_filename"])
+        
         flash("PDF decrypted successfully!")
         
         # Send the decrypted PDF to the user
@@ -501,6 +507,8 @@ def sign_document(document_id):
     try:
         sign_pdf(original_path, signed_path, session["user_id"], passphrase)
         
+        log_activity(session["user_id"], "PDF Signed", document["id"], document["original_filename"])
+
         connection = get_db_connection()
         
         try:
